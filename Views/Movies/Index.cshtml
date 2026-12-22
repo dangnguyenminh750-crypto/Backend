@@ -1,0 +1,753 @@
+@model IEnumerable<_87243020288_NguyenMinhDang.Models.Movie>
+
+@{
+    ViewData["Title"] = "CineWorld - Cửa hàng phim";
+    var featured = Model.FirstOrDefault();
+    var hasFeaturedPoster = featured != null && !string.IsNullOrEmpty(featured.PicturePath);
+}
+
+<style>
+    .nf-billboard {
+        position: relative;
+        width: 100%;
+        min-height: clamp(540px, 74vh, 720px);
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        background: #0b0b0b;
+        margin-top: -1px;
+        padding: 3.5rem 0 2.75rem;
+    }
+
+    .nf-billboard-bg {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center 22%;
+        filter: brightness(0.62) saturate(1.1);
+        transform: scale(1.03);
+    }
+
+    .nf-billboard-bg--fallback {
+        background:
+            radial-gradient(circle at 75% 25%, rgba(229, 9, 20, 0.42), transparent 45%),
+            radial-gradient(circle at 20% 80%, rgba(120, 10, 18, 0.3), transparent 50%),
+            linear-gradient(135deg, #1b1b1b 0%, #0d0d0d 100%);
+    }
+
+    .nf-billboard-vignette {
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(90deg, rgba(20, 20, 20, 0.96) 0%, rgba(20, 20, 20, 0.72) 42%, rgba(20, 20, 20, 0.12) 100%),
+            linear-gradient(0deg, #141414 0%, rgba(20, 20, 20, 0.55) 28%, rgba(20, 20, 20, 0.25) 60%, rgba(0, 0, 0, 0.65) 100%);
+    }
+
+    .nf-billboard-grid {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+        align-items: center;
+        gap: clamp(1.75rem, 3vw, 3rem);
+        width: 100%;
+    }
+
+    .nf-billboard-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+        min-width: 0;
+        padding: 0.5rem 0;
+    }
+
+    .nf-billboard-reel-wrap {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        position: relative;
+        overflow: hidden;
+        padding: 1.9rem 0;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(16, 16, 16, 0.88) 0%, rgba(10, 10, 10, 0.92) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow:
+            0 30px 75px rgba(0, 0, 0, 0.85),
+            0 0 50px rgba(229, 9, 20, 0.2);
+        backdrop-filter: blur(8px);
+    }
+
+    /* Filmstrip sprocket holes top & bottom */
+    .nf-billboard-reel-wrap::before,
+    .nf-billboard-reel-wrap::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 11px;
+        background-image: repeating-linear-gradient(
+            90deg,
+            transparent 0 12px,
+            rgba(255, 255, 255, 0.2) 12px 28px,
+            transparent 28px 42px
+        );
+        z-index: 3;
+        pointer-events: none;
+    }
+
+    .nf-billboard-reel-wrap::before {
+        top: 10px;
+    }
+
+    .nf-billboard-reel-wrap::after {
+        bottom: 10px;
+    }
+
+    .nf-reel-fade-left,
+    .nf-reel-fade-right {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 68px;
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    .nf-reel-fade-left {
+        left: 0;
+        background: linear-gradient(90deg, rgba(12, 12, 12, 0.96) 10%, transparent);
+    }
+
+    .nf-reel-fade-right {
+        right: 0;
+        background: linear-gradient(270deg, rgba(12, 12, 12, 0.96) 10%, transparent);
+    }
+
+    .nf-reel-track {
+        display: flex;
+        align-items: stretch;
+        gap: 1.15rem;
+        width: max-content;
+        padding: 0.9rem 0;
+        animation: nfReelScroll 38s linear infinite;
+        will-change: transform;
+    }
+
+    .nf-billboard-reel-wrap:hover .nf-reel-track {
+        animation-play-state: paused;
+    }
+
+    .nf-reel-item {
+        position: relative;
+        flex: 0 0 235px;
+        aspect-ratio: 2 / 3;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #111;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        display: block;
+        transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .nf-reel-item:hover {
+        transform: translateY(-4px) scale(1.045);
+        border-color: rgba(229, 9, 20, 0.9);
+        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.8);
+        z-index: 4;
+    }
+
+    .nf-reel-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        display: block;
+    }
+
+    .nf-reel-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 2.2rem 0.8rem 0.7rem;
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0) 100%);
+        color: #fff;
+        font-size: 0.86rem;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: 0.01em;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    @@keyframes nfReelScroll {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+
+    .nf-badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .nf-original-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        color: #e5e5e5;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+    }
+
+    .nf-original-tag .nf-n {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 22px;
+        background: #e50914;
+        color: #fff;
+        font-family: 'Bebas Neue', Impact, sans-serif;
+        font-size: 1rem;
+        border-radius: 2px;
+        letter-spacing: 0;
+    }
+
+    .nf-billboard-title {
+        font-size: clamp(1.95rem, 3vw, 2.85rem);
+        font-weight: 800;
+        line-height: 1.18;
+        color: #ffffff;
+        margin-bottom: 1.1rem;
+        text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
+        text-wrap: balance;
+    }
+
+    .nf-billboard-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-size: 0.93rem;
+        color: #d2d2d2;
+        margin-bottom: 1.25rem;
+    }
+
+    .nf-match {
+        color: #46d369;
+        font-weight: 700;
+    }
+
+    .nf-rated-box {
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        padding: 1px 7px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border-radius: 2px;
+        color: #e5e5e5;
+    }
+
+    .nf-billboard-summary {
+        font-size: 0.98rem;
+        line-height: 1.78;
+        color: #e5e5e5;
+        margin-bottom: 1.85rem;
+        max-width: 58ch;
+        text-align: left;
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .nf-billboard-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.9rem;
+    }
+
+    .nf-price-highlight {
+        color: #fff;
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-left: 0.4rem;
+    }
+
+    /* Catalog section */
+    .nf-catalog {
+        position: relative;
+        z-index: 3;
+        padding: 1.5rem 0 3.5rem;
+        background: #141414;
+    }
+
+    .nf-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 1.25rem;
+        gap: 1rem;
+    }
+
+    .nf-section-title {
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #e5e5e5;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    .nf-section-title::before {
+        content: "";
+        width: 4px;
+        height: 22px;
+        background: #e50914;
+        border-radius: 2px;
+        display: inline-block;
+    }
+
+    .nf-count {
+        color: #8c8c8c;
+        font-size: 0.9rem;
+    }
+
+    /* Netflix Card */
+    .nf-card {
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: #181818;
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+    .nf-card:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
+        border-color: rgba(229, 9, 20, 0.55);
+        z-index: 5;
+    }
+
+    .nf-poster-box {
+        position: relative;
+        aspect-ratio: 2 / 3;
+        width: 100%;
+        background: #0e0e0e;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .nf-poster-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease, filter 0.3s ease;
+    }
+
+    .nf-card:hover .nf-poster-img {
+        transform: scale(1.06);
+        filter: brightness(1.06);
+    }
+
+    .nf-poster-gradient {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(0deg, rgba(24, 24, 24, 0.92) 0%, rgba(24, 24, 24, 0) 40%);
+        pointer-events: none;
+    }
+
+    .nf-card-badge-top {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(20, 20, 20, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 3px;
+        backdrop-filter: blur(4px);
+    }
+
+    .nf-card-body {
+        padding: 0.95rem 1rem 1.05rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .nf-card-title {
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 0.45rem;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 2.6em;
+    }
+
+    .nf-card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.78rem;
+        color: #b3b3b3;
+        margin-bottom: 0.55rem;
+    }
+
+    .nf-genre-pill {
+        background: rgba(255, 255, 255, 0.1);
+        color: #e5e5e5;
+        padding: 2px 8px;
+        border-radius: 3px;
+        font-size: 0.74rem;
+    }
+
+    .nf-card-summary {
+        color: #9e9e9e;
+        font-size: 0.82rem;
+        line-height: 1.45;
+        margin-bottom: 0.8rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 2.38em;
+    }
+
+    .nf-card-footer {
+        margin-top: auto;
+    }
+
+    .nf-card-price {
+        color: #e50914;
+        font-size: 1.12rem;
+        font-weight: 800;
+        margin-bottom: 0.65rem;
+    }
+
+    .nf-card-actions {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.45rem;
+    }
+
+    .nf-card-actions .nf-btn-red {
+        padding: 0.48rem 0.75rem;
+        font-size: 0.86rem;
+        width: 100%;
+    }
+
+    .nf-btn-info-sm {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff !important;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 4px;
+        padding: 0.48rem 0.75rem;
+        font-size: 0.84rem;
+        font-weight: 500;
+        transition: background-color 0.2s ease;
+    }
+
+    .nf-btn-info-sm:hover {
+        background: rgba(255, 255, 255, 0.24);
+    }
+
+    .nf-empty {
+        text-align: center;
+        padding: 4rem 1.5rem;
+        background: #181818;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        color: #b3b3b3;
+    }
+
+    @@media (max-width: 1200px) {
+        .nf-reel-item {
+            flex: 0 0 205px;
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .nf-billboard {
+            min-height: auto;
+            padding: 3.25rem 0 2.5rem;
+        }
+
+        .nf-billboard-grid {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .nf-billboard-content {
+            padding: 0;
+        }
+
+        .nf-billboard-summary {
+            max-width: 100%;
+        }
+
+        .nf-billboard-reel-wrap {
+            padding: 1.5rem 0;
+        }
+
+        .nf-reel-item {
+            flex: 0 0 175px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .nf-poster-box {
+            aspect-ratio: 3 / 4;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .nf-billboard {
+            padding: 2.25rem 0 2rem;
+        }
+
+        .nf-reel-fade-left,
+        .nf-reel-fade-right {
+            width: 36px;
+        }
+
+        .nf-reel-item {
+            flex: 0 0 145px;
+        }
+    }
+</style>
+
+<!-- Billboard Hero -->
+<section class="nf-billboard">
+    @if (hasFeaturedPoster)
+    {
+        <div class="nf-billboard-bg" style="background-image: url('@featured!.PicturePath');"></div>
+    }
+    else
+    {
+        <div class="nf-billboard-bg nf-billboard-bg--fallback"></div>
+    }
+    <div class="nf-billboard-vignette"></div>
+
+    <div class="container-fluid px-lg-5">
+        <div class="nf-billboard-grid">
+            <div class="nf-billboard-content">
+                <div class="nf-badge-row">
+                    <span class="nf-original-tag">
+                        <span class="nf-n">C</span>
+                        CINEWORLD PHIM NỔI BẬT
+                    </span>
+                </div>
+
+                @if (featured != null)
+                {
+                    <h1 class="nf-billboard-title">@featured.Title</h1>
+
+                    <div class="nf-billboard-meta">
+                        <span class="nf-match">98% Phù hợp</span>
+                        <span>@featured.ReleaseDate.Year</span>
+                        <span class="nf-rated-box">@featured.Rated</span>
+                        <span>@(featured.GenreObj?.Name ?? "Chưa phân loại")</span>
+                        <span class="nf-price-highlight">@featured.Price.ToString("N0") VNĐ</span>
+                    </div>
+
+                    <p class="nf-billboard-summary">
+                        @featured.Summary
+                    </p>
+
+                    <div class="nf-billboard-actions">
+                        <a class="nf-btn-white"
+                           asp-controller="Movies"
+                           asp-action="AddToCart"
+                           asp-route-id="@featured.ID">
+                            &#9654; Mua ngay
+                        </a>
+                        <a class="nf-btn-ghost"
+                           asp-controller="Movies"
+                           asp-action="Details"
+                           asp-route-id="@featured.ID">
+                            &#9432; Chi tiết
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <h1 class="nf-billboard-title">Thế Giới Điện Ảnh</h1>
+                    <p class="nf-billboard-summary">
+                        Khám phá những bộ phim hấp dẫn, những câu chuyện tuyệt vời và trải nghiệm mua phim ngay hôm nay.
+                    </p>
+                    <div class="nf-billboard-meta">
+                        <span>87243020288 - Nguyễn Minh Đăng</span>
+                    </div>
+                }
+            </div>
+
+            @if (Model.Any())
+            {
+                <div class="nf-billboard-reel-wrap" aria-label="Cuộn phim nổi bật">
+                    <div class="nf-reel-fade-left"></div>
+                    <div class="nf-reel-fade-right"></div>
+                    <div class="nf-reel-track">
+                        @for (int round = 0; round < 2; round++)
+                        {
+                            foreach (var movie in Model)
+                            {
+                                <a class="nf-reel-item"
+                                   asp-controller="Movies"
+                                   asp-action="Details"
+                                   asp-route-id="@movie.ID"
+                                   title="@movie.Title">
+                                    @if (!string.IsNullOrEmpty(movie.PicturePath))
+                                    {
+                                        <img src="@movie.PicturePath" alt="@movie.Title" />
+                                    }
+                                    else
+                                    {
+                                        <div class="w-100 h-100 d-flex align-items-center justify-content-center text-secondary small px-2 text-center">
+                                            @movie.Title
+                                        </div>
+                                    }
+                                    <span class="nf-reel-caption">@movie.Title</span>
+                                </a>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Catalog Grid -->
+<section class="nf-catalog" id="kho-phim">
+    <div class="container-fluid px-lg-5">
+        <div class="nf-section-header">
+            <h2 class="nf-section-title">
+                @if (ViewBag.SelectedGenreName != null)
+                {
+                    <text>Thể loại: @ViewBag.SelectedGenreName</text>
+                }
+                else
+                {
+                    <text>Kho Phim Đang Chiếu &amp; Thịnh Hành</text>
+                }
+            </h2>
+            <div class="d-flex align-items-center gap-3">
+                <span class="nf-count">@Model.Count() bộ phim</span>
+                @if (ViewBag.SelectedGenreName != null)
+                {
+                    <a class="nf-btn-info-sm py-1 px-2"
+                       asp-controller="Movies"
+                       asp-action="Index"
+                       asp-fragment="kho-phim">
+                        Xem tất cả
+                    </a>
+                }
+            </div>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="row g-3 g-md-4">
+                @foreach (var item in Model)
+                {
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <article class="nf-card">
+                            <a class="nf-poster-box"
+                               asp-controller="Movies"
+                               asp-action="Details"
+                               asp-route-id="@item.ID"
+                               title="Xem chi tiết @item.Title">
+                                @if (!string.IsNullOrEmpty(item.PicturePath))
+                                {
+                                    <img src="@item.PicturePath"
+                                         class="nf-poster-img"
+                                         alt="@item.Title" />
+                                }
+                                else
+                                {
+                                    <span style="color:#808080; font-size:0.85rem;">Chưa có poster</span>
+                                }
+                                <div class="nf-poster-gradient"></div>
+                                @if (item.Rated > 0)
+                                {
+                                    <span class="nf-card-badge-top">&#9733; @item.Rated</span>
+                                }
+                            </a>
+
+                            <div class="nf-card-body">
+                                <h3 class="nf-card-title" title="@item.Title">@item.Title</h3>
+
+                                <div class="nf-card-meta">
+                                    <span>@item.ReleaseDate.Year</span>
+                                    <span class="nf-genre-pill">@(item.GenreObj?.Name ?? "Khác")</span>
+                                </div>
+
+                                <p class="nf-card-summary">@item.Summary</p>
+
+                                <div class="nf-card-footer">
+                                    <div class="nf-card-price">@item.Price.ToString("N0") đ</div>
+                                    <div class="nf-card-actions">
+                                        <a class="nf-btn-red"
+                                           asp-controller="Movies"
+                                           asp-action="AddToCart"
+                                           asp-route-id="@item.ID">
+                                            MUA NGAY
+                                        </a>
+                                        <a class="nf-btn-info-sm"
+                                           asp-controller="Movies"
+                                           asp-action="Details"
+                                           asp-route-id="@item.ID"
+                                           title="Xem chi tiết">
+                                            &#9432;
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="nf-empty">
+                <h4 class="text-white mb-2">Chưa có phim nào!</h4>
+                <p class="mb-0">Vui lòng quay lại sau để khám phá các bộ phim mới.</p>
+            </div>
+        }
+    </div>
+</section>
