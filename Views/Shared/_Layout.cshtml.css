@@ -1,0 +1,11 @@
+/* Scoped layout overrides kept minimal so global Netflix theme in site.css applies cleanly */
+
+a.navbar-brand {
+    white-space: nowrap;
+    text-align: left;
+}
+
+.footer {
+    width: 100%;
+    white-space: normal;
+}

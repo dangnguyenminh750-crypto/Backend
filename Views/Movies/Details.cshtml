@@ -1,0 +1,50 @@
+@model _87243020288_NguyenMinhDang.Models.Movie
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="nf-panel my-3">
+    <div class="row g-4 align-items-start">
+        <div class="col-12 col-md-4 col-lg-3">
+            <div style="aspect-ratio: 2 / 3; background: #0d0d0d; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12);" class="d-flex align-items-center justify-content-center">
+                @if (!string.IsNullOrEmpty(Model.PicturePath))
+                {
+                    <img src="@Model.PicturePath" alt="@Model.Title" style="width:100%; height:100%; object-fit:cover;" />
+                }
+                else
+                {
+                    <span class="text-secondary">Chưa có poster</span>
+                }
+            </div>
+        </div>
+
+        <div class="col-12 col-md-8 col-lg-9">
+            <h1 class="fw-bold text-white mb-2">@Model.Title</h1>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3 text-secondary">
+                <span class="badge border border-light text-light bg-transparent">@Model.Rated</span>
+                <span>@Model.ReleaseDate.ToString("dd/MM/yyyy")</span>
+                <span>&bull;</span>
+                <span class="badge bg-dark border border-secondary text-light">@(Model.GenreObj?.Name ?? "Chưa phân loại")</span>
+            </div>
+
+            <div class="fs-3 fw-bold mb-3" style="color: #e50914;">
+                @Model.Price.ToString("N0") VNĐ
+            </div>
+
+            <p class="text-light mb-4" style="line-height: 1.75; max-width: 720px;">
+                @Model.Summary
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a class="nf-btn-red px-4" asp-action="AddToCart" asp-route-id="@Model.ID">
+                    &#9654; Mua ngay
+                </a>
+                <a class="nf-btn-ghost" asp-action="Index">
+                    Quay lại danh sách
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

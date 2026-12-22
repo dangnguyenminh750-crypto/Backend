@@ -1,0 +1,18 @@
+@model _87243020288_NguyenMinhDang.Models.HoaDon
+
+@if (Model != null)
+{
+    <div class="nf-cart-summary ms-lg-2">
+        <span>
+            Giỏ hàng:
+            <strong>@Model.ChiTietHoaDons.Sum(x => x.SoLuong)</strong> phim &bull;
+            <strong>@Model.TongTien.ToString("N0") đ</strong>
+        </span>
+
+        <a class="nf-btn-red btn-sm px-2 py-1"
+           asp-controller="Movies"
+           asp-action="Checkout">
+            Thanh toán
+        </a>
+    </div>
+}

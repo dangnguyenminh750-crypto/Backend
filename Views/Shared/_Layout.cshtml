@@ -1,0 +1,115 @@
+@using _87243020288_NguyenMinhDang.Data
+@inject ApplicationDbContext DbContext
+@{
+    var navGenres = DbContext.Genres.OrderBy(g => g.Name).ToList();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CineWorld</title>
+    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_87243020288_NguyenMinhDang.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav id="mainNavbar" class="navbar navbar-expand-lg navbar-dark nf-navbar sticky-top">
+            <div class="container-fluid px-lg-4">
+                <a class="navbar-brand nf-brand" asp-area="" asp-controller="Movies" asp-action="Index">CINEWORLD</a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between align-items-center">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Movies" asp-action="Index">Trang chủ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Movies" asp-action="Catalog">Kho phim</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="genreDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Thể loại
+                            </a>
+                            <ul class="dropdown-menu nf-dropdown-menu" aria-labelledby="genreDropdown">
+                                <li>
+                                    <a class="dropdown-item" asp-area="" asp-controller="Movies" asp-action="Catalog">
+                                        Tất cả thể loại
+                                    </a>
+                                </li>
+                                @if (navGenres.Any())
+                                {
+                                    <li><hr class="dropdown-divider border-secondary opacity-25 my-1" /></li>
+                                    @foreach (var g in navGenres)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-area=""
+                                               asp-controller="Movies"
+                                               asp-action="Catalog"
+                                               asp-route-genreId="@g.ID">
+                                                @g.Name
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+                    </ul>
+                    <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2">
+                        <partial name="_LoginPartial" />
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="pb-4">
+        @{
+            var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+            var action = ViewContext.RouteData.Values["action"]?.ToString();
+            var isFullWidth = string.Equals(controller, "Movies", StringComparison.OrdinalIgnoreCase)
+                && (string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(action, "Catalog", StringComparison.OrdinalIgnoreCase));
+        }
+        @if (isFullWidth)
+        {
+            @RenderBody()
+        }
+        else
+        {
+            <div class="container py-4">
+                @RenderBody()
+            </div>
+        }
+    </main>
+
+    <footer class="nf-footer">
+        <div class="container-fluid px-lg-4 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <span>&copy; @DateTime.Now.Year - CineWorld | 87243020288 - Nguyễn Minh Đăng</span>
+            <span>Được làm bởi Nguyễn Minh Đăng siêu pro vip</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            var nav = document.getElementById('mainNavbar');
+            if (!nav) return;
+            window.addEventListener('scroll', function () {
+                nav.classList.toggle('scrolled', window.scrollY > 30);
+            });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
